@@ -1,0 +1,21 @@
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets — never commit real keys
+.env
+.env.local
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js (frontend/.gitignore covers the rest)
+node_modules/
