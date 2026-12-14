@@ -83,9 +83,11 @@ export default function OverviewPage() {
           ) : (
             <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
               {recent.map((d) => (
-                <li key={d.id} className="flex items-center justify-between py-3 text-sm">
-                  <span className="truncate font-medium">{d.file_name}</span>
-                  <span className="text-zinc-500">{new Date(d.created_at).toLocaleDateString("en-IN")}</span>
+                <li key={d.id}>
+                  <Link href={`/dashboard/datasets/${d.id}`} className="flex items-center justify-between py-3 text-sm hover:text-brand-600">
+                    <span className="truncate font-medium">{d.file_name}</span>
+                    <span className="text-zinc-500">{new Date(d.created_at).toLocaleDateString("en-IN")}</span>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { Suspense, createContext, use, useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -23,7 +23,6 @@ const nav = [
 ];
 
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,27 +51,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   const links = (
-    <ul className="space-y-1">
-      {nav.map((item) => {
-        const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              aria-current={active ? "page" : undefined}
-              className={`block rounded-lg px-3 py-2 text-sm ${
-                active
-                  ? "bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-100"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    // usePathname must sit inside Suspense on dynamic routes (Next.js 16 instant navigation)
+    <Suspense fallback={<NavLinks pathname={null} onNavigate={() => setMenuOpen(false)} />}>
+      <ActiveNavLinks onNavigate={() => setMenuOpen(false)} />
+    </Suspense>
   );
 
   return (
@@ -128,6 +110,37 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </div>
     </UserContext>
+  );
+}
+
+function ActiveNavLinks({ onNavigate }: { onNavigate: () => void }) {
+  return <NavLinks pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigate: () => void }) {
+  return (
+    <ul className="space-y-1">
+      {nav.map((item) => {
+        const active =
+          pathname !== null && (item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href));
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`block rounded-lg px-3 py-2 text-sm ${
+                active
+                  ? "bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-100"
+                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

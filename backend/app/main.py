@@ -6,8 +6,11 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
 from app.auth import CurrentUser, get_current_user
 from app.config import get_settings
+from app.datasets import router as datasets_router
 
 settings = get_settings()
 
@@ -32,6 +35,17 @@ async def add_request_id(request: Request, call_next):
     return response
 
 
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    # One error shape for the frontend: {"error": {"code", "message"}, "request_id"}
+    detail = exc.detail if isinstance(exc.detail, dict) else {"code": "error", "message": str(exc.detail)}
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": detail, "request_id": getattr(request.state, "request_id", None)},
+        headers=getattr(exc, "headers", None),
+    )
+
+
 @app.exception_handler(Exception)
 async def unhandled_error(request: Request, exc: Exception):
     # Consistent JSON error shape; no stack traces or dataset contents leak to the client
@@ -42,6 +56,9 @@ async def unhandled_error(request: Request, exc: Exception):
             "request_id": getattr(request.state, "request_id", None),
         },
     )
+
+
+app.include_router(datasets_router)
 
 
 @app.get("/api/v1/health")

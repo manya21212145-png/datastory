@@ -5,7 +5,7 @@ The frontend signs users in with Supabase Auth. Every private API route depends 
 the user's id. Ownership checks then compare that id with the resource's owner_id.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 import jwt
@@ -21,6 +21,8 @@ bearer = HTTPBearer(auto_error=False)
 class CurrentUser:
     id: str
     email: str | None
+    # The raw access token, forwarded to Supabase so RLS applies. Never logged.
+    token: str = field(default="", repr=False)
 
 
 @lru_cache
@@ -63,4 +65,4 @@ def get_current_user(
     except jwt.PyJWTError:
         # Never echo token details back to the client
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
-    return CurrentUser(id=claims["sub"], email=claims.get("email"))
+    return CurrentUser(id=claims["sub"], email=claims.get("email"), token=credentials.credentials)

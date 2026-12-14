@@ -4,7 +4,7 @@
 
 DataStory is an AI-powered web app that turns CSV and Excel files into data-quality checks, statistics, interactive charts, plain-language insights and PDF reports, without the user writing any code.
 
-> Status: **Phase 1 — Foundation** (landing page, authentication, dashboard shell, database schema, core analysis services with tests).
+> Status: **Phase 2 — Dataset management** done (upload, private storage, preview, My Datasets). Next: Phase 3.
 
 ## Tech stack
 
@@ -42,7 +42,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env        # then set SUPABASE_URL
+cp .env.example .env        # then set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY
 pytest -q                   # all tests should pass
 uvicorn app.main:app --reload --port 8000
 ```
@@ -60,7 +60,7 @@ Open http://localhost:3000
 ## Roadmap
 
 - [x] Phase 1 — Foundation: auth, landing page, dashboard shell, schema, core services
-- [ ] Phase 2 — Dataset management: upload, parsing, preview, storage
+- [x] Phase 2 — Dataset management: upload, parsing, preview, storage
 - [ ] Phase 3 — Data intelligence: profiling and cleaning UI
 - [ ] Phase 4 — Visual analytics: charts, KPI cards, filters, saved dashboards
 - [ ] Phase 5 — AI insights and Ask Your Data

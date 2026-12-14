@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     # Supabase project settings (Project Settings -> API / JWT Keys)
     supabase_url: str = ""
+    # Public "publishable" key (sb_publishable_...). Safe to share; RLS protects the data.
+    supabase_publishable_key: str = ""
     # Only needed for older projects that still sign tokens with the legacy HS256 secret.
     # New projects use asymmetric signing keys, verified through the JWKS endpoint.
     supabase_jwt_secret: str = ""
