@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createAnalysis } from "@/lib/analyses";
 import { type Preview, getPreview } from "@/lib/datasets";
 import { TYPE_LABELS, formatBytes, formatDate, formatNumber } from "@/lib/format";
 
@@ -25,6 +26,21 @@ export function DatasetPreview() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const router = useRouter();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+
+  async function startAnalysis() {
+    setStarting(true);
+    setStartError(null);
+    try {
+      const a = await createAnalysis(id);
+      router.push(`/dashboard/analyses/${a.id}`);
+    } catch (e) {
+      setStartError(e instanceof Error ? e.message : "Couldn't start the analysis.");
+      setStarting(false);
+    }
+  }
 
   // Wait until the user stops typing before searching
   useEffect(() => {
@@ -99,13 +115,16 @@ export function DatasetPreview() {
           <p className="mt-1 text-sm text-zinc-500">Uploaded {formatDate(d.created_at)} · {formatBytes(d.size_bytes)}</p>
         </div>
         <button
-          disabled
-          title="Coming in Phase 3"
-          className="cursor-not-allowed rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white opacity-50"
+          onClick={startAnalysis}
+          disabled={starting}
+          className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
         >
-          Continue to analysis (Phase 3)
+          {starting ? "Starting analysis…" : "Continue to analysis →"}
         </button>
       </div>
+      {startError && (
+        <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{startError}</p>
+      )}
 
       <section aria-label="Dataset summary" className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
@@ -124,7 +143,7 @@ export function DatasetPreview() {
       {missingTypes.length > 0 && (
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
           Heads up: {missingTypes.map((c) => `“${c.name}”`).join(", ")}{" "}
-          {missingTypes.length === 1 ? "has" : "have"} mixed or empty values. You&apos;ll be able to fix this in the cleaning step.
+          {missingTypes.length === 1 ? "has" : "have"} mixed or empty values. You can fix this in the Data Cleaning step after you continue.
         </p>
       )}
 

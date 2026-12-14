@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     supabase_jwt_audience: str = "authenticated"
 
+    # Google Gemini (optional). Without a key, insights and questions use built-in rules.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-lite-latest"
+    ai_daily_question_limit: int = 50
+
     # Processing limits (SRS v1.1 section 8.6)
     max_upload_mb: int = 20
     max_rows: int = 100_000

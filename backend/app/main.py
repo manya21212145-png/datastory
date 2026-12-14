@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.auth import CurrentUser, get_current_user
 from app.config import get_settings
+from app.analyses import router as analyses_router
 from app.datasets import router as datasets_router
 
 settings = get_settings()
@@ -22,6 +23,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Report-Id", "Content-Disposition", "x-request-id"],
 )
 
 
@@ -59,6 +61,7 @@ async def unhandled_error(request: Request, exc: Exception):
 
 
 app.include_router(datasets_router)
+app.include_router(analyses_router)
 
 
 @app.get("/api/v1/health")
@@ -80,4 +83,5 @@ def limits() -> dict:
         "max_rows": settings.max_rows,
         "max_columns": settings.max_columns,
         "supported_formats": [".csv", ".xlsx", ".xls"],
+        "ai_enabled": bool(settings.gemini_api_key),
     }

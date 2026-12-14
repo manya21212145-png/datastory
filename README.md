@@ -4,7 +4,7 @@
 
 DataStory is an AI-powered web app that turns CSV and Excel files into data-quality checks, statistics, interactive charts, plain-language insights and PDF reports, without the user writing any code.
 
-> Status: **Phase 2 — Dataset management** done (upload, private storage, preview, My Datasets). Next: Phase 3.
+> Status: **All 7 phases built** — upload, profiling, cleaning (versioned copies), charts and dashboard, AI insights, Ask Your Data, PDF/CSV export, history. 89 backend tests.
 
 ## Tech stack
 
@@ -13,6 +13,9 @@ DataStory is an AI-powered web app that turns CSV and Excel files into data-qual
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Backend | Python, FastAPI |
 | Data processing | pandas, NumPy, SciPy, openpyxl, xlrd |
+| Charts | Recharts (browser), matplotlib (PDF) |
+| PDF reports | ReportLab |
+| AI (optional) | Google Gemini — only summary numbers are sent; answers are computed by Python |
 | Auth, database, storage | Supabase (Auth, PostgreSQL with Row Level Security, private Storage) |
 | Deployment (planned) | Vercel (frontend), Render (backend) |
 
@@ -32,7 +35,7 @@ datastory/
 
 ### 1. Supabase (one-time)
 1. Create a free project at [supabase.com](https://supabase.com).
-2. **SQL Editor → New query**, paste `supabase/migrations/0001_init.sql`, then **Run**.
+2. **SQL Editor → New query**, paste `supabase/migrations/0001_init.sql`, then **Run**. Repeat with `0002_permissions_and_usage.sql`.
 3. **Authentication → URL Configuration**: set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to Redirect URLs.
 4. **Project Settings → API Keys**: copy the Project URL and the publishable key.
 
@@ -61,11 +64,17 @@ Open http://localhost:3000
 
 - [x] Phase 1 — Foundation: auth, landing page, dashboard shell, schema, core services
 - [x] Phase 2 — Dataset management: upload, parsing, preview, storage
-- [ ] Phase 3 — Data intelligence: profiling and cleaning UI
-- [ ] Phase 4 — Visual analytics: charts, KPI cards, filters, saved dashboards
-- [ ] Phase 5 — AI insights and Ask Your Data
-- [ ] Phase 6 — PDF and CSV reports, history
-- [ ] Phase 7 — Testing and deployment
+- [x] Phase 3 — Data intelligence: profiling and cleaning UI
+- [x] Phase 4 — Visual analytics: charts, KPI cards, filters, saved dashboards
+- [x] Phase 5 — AI insights and Ask Your Data
+- [x] Phase 6 — PDF and CSV reports, history
+- [x] Phase 7 — Testing and deployment
+
+## Optional: AI with Google Gemini
+
+Get a free key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY` on the backend (Render → Environment).
+Without a key, insights and Ask Your Data use built-in rules. With a key, Gemini writes insights from computed facts
+(any sentence with a number not in the facts is dropped) and works out what a question means — Python still does every calculation.
 
 ## Key rules
 

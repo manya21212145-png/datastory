@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader, useUser } from "@/components/DashboardShell";
 import { apiFetch } from "@/lib/api";
+import { type AnalysisListItem, listAnalyses } from "@/lib/analyses";
 import { getSupabase } from "@/lib/supabase/client";
 
 type Counts = { datasets: number; analyses: number; reports: number; questions: number };
@@ -14,6 +15,7 @@ export default function OverviewPage() {
   const [counts, setCounts] = useState<Counts | null>(null);
   const [recent, setRecent] = useState<DatasetRow[]>([]);
   const [apiStatus, setApiStatus] = useState<"checking" | "ok" | "down">("checking");
+  const [analyses, setAnalyses] = useState<AnalysisListItem[] | null>(null);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -40,6 +42,9 @@ export default function OverviewPage() {
     apiFetch("/api/v1/me")
       .then(() => setApiStatus("ok"))
       .catch(() => setApiStatus("down"));
+    listAnalyses()
+      .then((a) => setAnalyses(a.slice(0, 5)))
+      .catch(() => setAnalyses([]));
   }, []);
 
   const stats: [string, number | undefined][] = [
@@ -96,7 +101,22 @@ export default function OverviewPage() {
 
         <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
           <h2 className="font-semibold">Recent analyses</h2>
-          <p className="mt-6 text-sm text-zinc-500">Your analyses will appear here once you run one.</p>
+          {analyses && analyses.length > 0 ? (
+            <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+              {analyses.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/dashboard/analyses/${a.id}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brand-600">
+                    <span className="truncate font-medium">{a.name}</span>
+                    <span className="shrink-0 text-zinc-500">{new Date(a.updated_at).toLocaleDateString("en-IN")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-6 text-sm text-zinc-500">
+              {analyses === null ? "Loading…" : "Your analyses will appear here once you run one."}
+            </p>
+          )}
           <p className="mt-6 text-xs text-zinc-500">
             Analysis service:{" "}
             <span className={apiStatus === "ok" ? "text-emerald-600" : apiStatus === "down" ? "text-red-600" : ""}>
